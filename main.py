@@ -268,7 +268,10 @@ class CoralPredictionPipeline:
                 # Log results
                 self.logger.info(f"{model_name} Results:")
                 for metric, value in metrics.items():
-                    self.logger.info(f"  {metric}: {value:.4f}")
+                    if isinstance(value, (int, float)):
+                        self.logger.info(f"  {metric}: {value:.4f}")
+                    else:
+                        self.logger.info(f"  {metric}: {value}")
             
             # Compare models
             self.logger.info("Comparing model performances...")

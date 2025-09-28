@@ -107,6 +107,38 @@ class CoralDataProcessor:
             logger.error(f"Error loading coral data: {e}")
             raise
     
+    def _remove_leakage_features(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Remove features that cause data leakage by using future information.
+        
+        Args:
+            df: Input DataFrame
+            
+        Returns:
+            DataFrame with leakage features removed
+        """
+        logger.info("Removing data leakage features...")
+        
+        # Define features that cause temporal leakage
+        leakage_features = [
+            'coral_health_t1_mean',
+            'coral_health_t2_mean', 
+            'health_change_t1',
+            'health_change_t2',
+            'total_health_change'
+        ]
+        
+        # Remove leakage features if they exist
+        features_to_remove = [col for col in leakage_features if col in df.columns]
+        
+        if features_to_remove:
+            df = df.drop(columns=features_to_remove)
+            logger.info(f"Removed {len(features_to_remove)} leakage features: {features_to_remove}")
+        else:
+            logger.info("No leakage features found to remove")
+        
+        return df
+    
     def clean_and_prepare_data(self, df: pd.DataFrame) -> pd.DataFrame:
         """
         Clean and prepare the bleaching dataset for analysis.
@@ -169,6 +201,16 @@ class CoralDataProcessor:
             if single_value_cols:
                 df_clean = df_clean.drop(columns=single_value_cols)
                 logger.info(f"Removed {len(single_value_cols)} columns with single unique value")
+            
+            # Remove duplicate samples to prevent overfitting
+            initial_rows = len(df_clean)
+            df_clean = df_clean.drop_duplicates()
+            removed_duplicates = initial_rows - len(df_clean)
+            if removed_duplicates > 0:
+                logger.info(f"Removed {removed_duplicates} duplicate samples")
+            
+            # Remove data leakage features
+            df_clean = self._remove_leakage_features(df_clean)
             
             logger.info(f"Data cleaning complete. Final shape: {df_clean.shape}")
             return df_clean
@@ -356,10 +398,13 @@ class CoralDataProcessor:
             
             # Create depth-based features
             if 'depth_m' in df_engineered.columns:
-                depth_bins = pd.cut(df_engineered['depth_m'], 
-                                  bins=[0, 1.5, 3, 4, float('inf')], 
-                                  labels=[0, 1, 2, 3])  # Use numeric labels
-                df_engineered['depth_category'] = depth_bins.astype(float)
+                try:
+                    depth_bins = pd.cut(df_engineered['depth_m'], 
+                                      bins=[0, 1.5, 3, 4, float('inf')], 
+                                      labels=[0, 1, 2, 3], duplicates='drop')
+                    df_engineered['depth_category'] = depth_bins.astype(float)
+                except ValueError:
+                    df_engineered['depth_category'] = 1.0
                 df_engineered['is_deep_site'] = (df_engineered['depth_m'] > 3).astype(int)
             
             # Create thermal stress features from DHW data
@@ -373,10 +418,13 @@ class CoralDataProcessor:
                 
                 # Create thermal stress categories
                 if 'dhw' in df_engineered.columns:
-                    thermal_bins = pd.cut(df_engineered['dhw'], 
-                                        bins=[0, 2, 4, 8, float('inf')], 
-                                        labels=[0, 1, 2, 3])  # Use numeric labels
-                    df_engineered['thermal_stress_level'] = thermal_bins.astype(float)
+                    try:
+                        thermal_bins = pd.cut(df_engineered['dhw'], 
+                                            bins=[0, 2, 4, 8, float('inf')], 
+                                            labels=[0, 1, 2, 3], duplicates='drop')
+                        df_engineered['thermal_stress_level'] = thermal_bins.astype(float)
+                    except ValueError:
+                        df_engineered['thermal_stress_level'] = 1.0
             
             # Create sedimentation features from g/day columns
             sedimentation_cols = [col for col in df_engineered.columns if 'g_day' in col and '_mean' in col]
@@ -406,13 +454,22 @@ class CoralDataProcessor:
                     height_std_clean = df_engineered['height_std'].fillna(0)
                     df_engineered['wave_variability'] = rms_std_clean + height_std_clean
             
-            # Create coral health features
-            health_cols = [col for col in df_engineered.columns if 'coral_health' in col]
-            if health_cols:
-                # Average health across measurements
-                numeric_health_cols = [col for col in health_cols if df_engineered[col].dtype in ['float64', 'int64']]
-                if numeric_health_cols:
-                    df_engineered['avg_coral_health'] = df_engineered[numeric_health_cols].mean(axis=1)
+            # Create coral health features using ONLY initial measurements
+            # FIXED: Only use initial health to prevent leakage
+            if 'coral_health_initial_mean' in df_engineered.columns:
+                initial_health = df_engineered['coral_health_initial_mean'].fillna(df_engineered['coral_health_initial_mean'].median())
+                
+                # Use only initial health (no averaging with future measurements)
+                df_engineered['coral_health_score'] = initial_health
+                
+                # Create health-based categories
+                health_quantiles = initial_health.quantile([0.33, 0.67])
+                try:
+                    df_engineered['health_level'] = pd.cut(initial_health, 
+                                                         bins=[-np.inf, health_quantiles.iloc[0], health_quantiles.iloc[1], np.inf],
+                                                         labels=[0, 1, 2], duplicates='drop').astype(float)
+                except ValueError:
+                    df_engineered['health_level'] = 1.0
             
             # Create coral size features
             if 'coral_length_cm_mean' in df_engineered.columns and 'coral_width_cm_mean' in df_engineered.columns:
@@ -462,19 +519,28 @@ class CoralDataProcessor:
                 df_engineered['size_health_interaction'] = length_clean * health_clean
                 df_engineered['resilience_index'] = (length_clean * health_clean) / (dhw_clean + 1) if 'dhw' in df_engineered.columns else length_clean * health_clean
             
-            # Create temporal health change features
-            health_cols = ['coral_health_initial_mean', 'coral_health_t1_mean', 'coral_health_t2_mean']
-            available_health_cols = [col for col in health_cols if col in df_engineered.columns]
-            
-            if len(available_health_cols) >= 2:
-                if 'coral_health_t1_mean' in df_engineered.columns and 'coral_health_initial_mean' in df_engineered.columns:
-                    df_engineered['health_change_t1'] = df_engineered['coral_health_t1_mean'] - df_engineered['coral_health_initial_mean']
+            # Create health-based features using ONLY initial measurements (no future data)
+            # REMOVED: Temporal health change features to prevent data leakage
+            # Only use coral_health_initial_mean which is available at prediction time
+            if 'coral_health_initial_mean' in df_engineered.columns:
+                initial_health = df_engineered['coral_health_initial_mean'].fillna(df_engineered['coral_health_initial_mean'].median())
                 
-                if 'coral_health_t2_mean' in df_engineered.columns and 'coral_health_t1_mean' in df_engineered.columns:
-                    df_engineered['health_change_t2'] = df_engineered['coral_health_t2_mean'] - df_engineered['coral_health_t1_mean']
+                # Create health categories based on initial health only
+                try:
+                    health_bins = pd.cut(initial_health, bins=3, labels=[0, 1, 2], duplicates='drop')
+                    df_engineered['initial_health_category'] = health_bins.astype(float)
+                except ValueError:
+                    # If all values are the same, create a single category
+                    df_engineered['initial_health_category'] = 1.0
                 
-                if 'coral_health_t2_mean' in df_engineered.columns and 'coral_health_initial_mean' in df_engineered.columns:
-                    df_engineered['total_health_change'] = df_engineered['coral_health_t2_mean'] - df_engineered['coral_health_initial_mean']
+                # Create binary health indicators
+                health_median = initial_health.median()
+                df_engineered['is_healthy_initial'] = (initial_health > health_median).astype(int)
+                
+                # Create health-stress interaction using only initial health
+                if 'dhw' in df_engineered.columns:
+                    dhw_clean = df_engineered['dhw'].fillna(df_engineered['dhw'].median())
+                    df_engineered['health_stress_interaction'] = initial_health * (1 / (dhw_clean + 1))
             
             # Create environmental stress composite features
             stress_factors = []
@@ -513,11 +579,17 @@ class CoralDataProcessor:
             # Create binned features for continuous variables
             if 'dhw' in df_engineered.columns:
                 dhw_clean = df_engineered['dhw'].fillna(df_engineered['dhw'].median())
-                df_engineered['dhw_bin'] = pd.cut(dhw_clean, bins=5, labels=False).astype(float)
+                try:
+                    df_engineered['dhw_bin'] = pd.cut(dhw_clean, bins=5, labels=False, duplicates='drop').astype(float)
+                except ValueError:
+                    df_engineered['dhw_bin'] = 0.0
             
             if 'depth_m' in df_engineered.columns:
                 depth_clean = df_engineered['depth_m'].fillna(df_engineered['depth_m'].median())
-                df_engineered['depth_bin'] = pd.cut(depth_clean, bins=5, labels=False).astype(float)
+                try:
+                    df_engineered['depth_bin'] = pd.cut(depth_clean, bins=5, labels=False, duplicates='drop').astype(float)
+                except ValueError:
+                    df_engineered['depth_bin'] = 0.0
             
             logger.info(f"Feature engineering complete. New shape: {df_engineered.shape}")
             return df_engineered
@@ -631,7 +703,7 @@ class CoralDataProcessor:
     
     def split_data(self, df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
         """
-        Split data into training and testing sets with optional resampling.
+        Split data into training and testing sets with temporal awareness to prevent leakage.
         
         Args:
             df: Input DataFrame with features and target
@@ -646,14 +718,52 @@ class CoralDataProcessor:
             X = df.drop(columns=[self.target_column])
             y = df[self.target_column]
             
-            # Split data
-            test_size = self.config['data']['test_size']
-            random_state = self.config['data']['random_state']
+            # Check if temporal splitting is possible and beneficial
+            temporal_split = self.config['data'].get('temporal_split', False)
             
-            X_train, X_test, y_train, y_test = train_test_split(
-                X, y, test_size=test_size, random_state=random_state, 
-                stratify=y if len(y.unique()) > 1 else None
-            )
+            if temporal_split and 'date' in df.columns:
+                logger.info("Using temporal data splitting to prevent leakage...")
+                
+                # Parse dates
+                df_with_date = df.copy()
+                df_with_date['date_parsed'] = pd.to_datetime(df_with_date['date'], errors='coerce')
+                
+                # Remove rows with invalid dates
+                valid_dates = df_with_date['date_parsed'].notna()
+                if valid_dates.sum() > 0:
+                    df_temporal = df_with_date[valid_dates].copy()
+                    
+                    # Sort by date
+                    df_temporal = df_temporal.sort_values('date_parsed')
+                    
+                    # Split temporally (earlier dates for training, later for testing)
+                    test_size = self.config['data']['test_size']
+                    split_idx = int(len(df_temporal) * (1 - test_size))
+                    
+                    train_df = df_temporal.iloc[:split_idx]
+                    test_df = df_temporal.iloc[split_idx:]
+                    
+                    X_train = train_df.drop(columns=[self.target_column, 'date_parsed'])
+                    X_test = test_df.drop(columns=[self.target_column, 'date_parsed'])
+                    y_train = train_df[self.target_column]
+                    y_test = test_df[self.target_column]
+                    
+                    logger.info(f"Temporal split: Train period {train_df['date_parsed'].min()} to {train_df['date_parsed'].max()}")
+                    logger.info(f"Temporal split: Test period {test_df['date_parsed'].min()} to {test_df['date_parsed'].max()}")
+                    
+                else:
+                    logger.warning("No valid dates found, falling back to random split")
+                    temporal_split = False
+            
+            if not temporal_split:
+                logger.info("Using random data splitting...")
+                test_size = self.config['data']['test_size']
+                random_state = self.config['data']['random_state']
+                
+                X_train, X_test, y_train, y_test = train_test_split(
+                    X, y, test_size=test_size, random_state=random_state, 
+                    stratify=y if len(y.unique()) > 1 else None
+                )
             
             # Apply resampling to training data if configured and available
             resampling_method = self.config['analysis']['preprocessing'].get('resampling', None)
@@ -868,28 +978,82 @@ class FeatureAnalyzer:
         logger.info("Creating data distribution plots")
         
         try:
+            # Create figure with subplots
+            fig, axes = plt.subplots(2, 2, figsize=(15, 10))
+            fig.suptitle('Data Distribution Analysis', fontsize=16)
+            
             # Target distribution
-            plt.figure(figsize=(12, 4))
+            ax1 = axes[0, 0]
+            target_counts = df[target_col].value_counts().sort_index()
+            target_counts.plot(kind='bar', ax=ax1, color=['lightcoral', 'lightblue'])
+            ax1.set_title('Target Variable Distribution')
+            ax1.set_xlabel('Recovery Status (0=No Recovery, 1=Recovery)')
+            ax1.set_ylabel('Count')
+            ax1.tick_params(axis='x', rotation=0)
             
-            plt.subplot(1, 2, 1)
-            df[target_col].value_counts().plot(kind='bar')
-            plt.title('Target Variable Distribution')
-            plt.xlabel('Recovery Status')
-            plt.ylabel('Count')
+            # Add percentage labels on bars
+            total = len(df)
+            for i, v in enumerate(target_counts.values):
+                ax1.text(i, v + total*0.01, f'{v:,}\n({v/total:.1%})', 
+                        ha='center', va='bottom', fontweight='bold')
             
-            # Numeric features distribution
-            plt.subplot(1, 2, 2)
+            # Key numeric features distribution
             numeric_cols = df.select_dtypes(include=[np.number]).columns
-            if len(numeric_cols) > 1:
-                # Plot distribution of a few key features
-                key_features = [col for col in ['depth_m', 'dhw', 'avg_sedimentation'] if col in numeric_cols]
-                if key_features:
-                    for i, col in enumerate(key_features[:3]):
-                        plt.subplot(2, 2, i+2)
-                        df[col].hist(bins=20, alpha=0.7)
-                        plt.title(f'{col} Distribution')
-                        plt.xlabel(col)
-                        plt.ylabel('Frequency')
+            key_features = []
+            
+            # Prioritize important features that are likely to exist
+            priority_features = ['depth_m', 'dhw', 'avg_sedimentation', 'coral_health_initial_mean', 
+                               'max_sedimentation', 'thermal_stress_level']
+            
+            for feat in priority_features:
+                if feat in numeric_cols and feat != target_col:
+                    key_features.append(feat)
+                if len(key_features) >= 3:
+                    break
+            
+            # If we don't have enough priority features, add others
+            if len(key_features) < 3:
+                for col in numeric_cols:
+                    if col != target_col and col not in key_features:
+                        key_features.append(col)
+                    if len(key_features) >= 3:
+                        break
+            
+            # Plot the key features
+            subplot_positions = [(0, 1), (1, 0), (1, 1)]
+            
+            for i, col in enumerate(key_features[:3]):
+                ax = axes[subplot_positions[i]]
+                
+                # Remove outliers for better visualization
+                data = df[col].dropna()
+                if len(data) > 0:
+                    q1, q3 = data.quantile([0.25, 0.75])
+                    iqr = q3 - q1
+                    lower_bound = q1 - 1.5 * iqr
+                    upper_bound = q3 + 1.5 * iqr
+                    filtered_data = data[(data >= lower_bound) & (data <= upper_bound)]
+                    
+                    if len(filtered_data) > 0:
+                        filtered_data.hist(bins=30, alpha=0.7, ax=ax, color='skyblue', edgecolor='black')
+                        ax.set_title(f'{col.replace("_", " ").title()} Distribution')
+                        ax.set_xlabel(col.replace("_", " ").title())
+                        ax.set_ylabel('Frequency')
+                        
+                        # Add statistics
+                        mean_val = filtered_data.mean()
+                        median_val = filtered_data.median()
+                        ax.axvline(mean_val, color='red', linestyle='--', alpha=0.7, label=f'Mean: {mean_val:.2f}')
+                        ax.axvline(median_val, color='green', linestyle='--', alpha=0.7, label=f'Median: {median_val:.2f}')
+                        ax.legend()
+                    else:
+                        ax.text(0.5, 0.5, f'No valid data\nfor {col}', 
+                               ha='center', va='center', transform=ax.transAxes)
+                        ax.set_title(f'{col} - No Data')
+                else:
+                    ax.text(0.5, 0.5, f'No data available\nfor {col}', 
+                           ha='center', va='center', transform=ax.transAxes)
+                    ax.set_title(f'{col} - No Data')
             
             plt.tight_layout()
             
@@ -900,10 +1064,27 @@ class FeatureAnalyzer:
                     plt.savefig(filename, dpi=300, bbox_inches='tight')
                     logger.info(f"Data distribution plot saved: {filename}")
             
-            plt.show()
+            plt.close()  # Close instead of show to prevent display issues
             
         except Exception as e:
             logger.error(f"Error creating data distribution plots: {e}")
+            # Create a simple fallback plot
+            try:
+                plt.figure(figsize=(8, 6))
+                df[target_col].value_counts().plot(kind='bar')
+                plt.title('Target Variable Distribution (Fallback)')
+                plt.xlabel('Recovery Status')
+                plt.ylabel('Count')
+                plt.tight_layout()
+                
+                if self.config['analysis']['save_plots']:
+                    filename = f"{self.output_dir}/data_distribution_simple.png"
+                    plt.savefig(filename, dpi=300, bbox_inches='tight')
+                    logger.info(f"Simple data distribution plot saved: {filename}")
+                
+                plt.close()
+            except:
+                logger.warning("Could not create fallback plot either")
             raise
     
     def plot_correlation_matrix(self, df: pd.DataFrame) -> None:
