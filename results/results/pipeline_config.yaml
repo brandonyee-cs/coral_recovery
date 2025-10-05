@@ -1,11 +1,8 @@
 analysis:
-  cv_confidence_level: 0.95
-  cv_folds: 5
-  cv_parallel: true
+  cv_folds: 3
   cv_random_state: 42
   cv_shuffle: true
   cv_stratify: true
-  cv_temporal_aware: true
   feature_importance_top_n: 15
   feature_selection:
     k_best: 50
@@ -20,16 +17,9 @@ analysis:
   save_plots: true
 data:
   data_path: data/
-  leakage_features:
-  - coral_health_t1_mean
-  - coral_health_t2_mean
-  - health_change_t1
-  - health_change_t2
-  - total_health_change
   primary_file: bleaching.csv
   random_state: 42
   target_column: status
-  temporal_split: true
   test_size: 0.2
 logging:
   console_output: true

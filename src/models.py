@@ -240,19 +240,19 @@ class BaseCoralModel(ABC):
 
     def cross_validate(self, X: pd.DataFrame, y: pd.Series) -> Dict[str, float]:
         """
-        Enhanced cross-validation with comprehensive metrics and temporal awareness.
+        Perform cross-validation on the model.
 
         Args:
             X: Features
             y: Targets
 
         Returns:
-            Dictionary of cross-validation metrics with confidence intervals
+            Dictionary of cross-validation metrics
         """
         if not self.is_fitted:
             raise ValueError("Model must be fitted before cross-validation")
 
-        logger.info(f"Performing enhanced cross-validation for {self.model_name}")
+        logger.info(f"Performing cross-validation for {self.model_name}")
 
         try:
             cv_config = self.config["analysis"]
@@ -263,241 +263,40 @@ class BaseCoralModel(ABC):
             if self.model_name == "Neural Network":
                 return self._custom_cross_validate(X, y, cv_folds, cv_random_state)
 
-            # Enhanced cross-validation strategy
+            # Create cross-validation strategy for sklearn-compatible models
+            cv = StratifiedKFold(
+                n_splits=cv_folds,
+                shuffle=cv_config.get("cv_shuffle", True),
+                random_state=cv_random_state,
+            )
+
+            # Perform cross-validation for different metrics
             cv_scores = {}
-            
-            # Check if we should use temporal-aware CV
-            use_temporal_cv = self.config.get('data', {}).get('temporal_split', False)
-            
-            if use_temporal_cv and 'date' in X.columns:
-                logger.info("Using temporal-aware cross-validation")
-                cv_scores = self._temporal_cross_validate(X, y, cv_folds, cv_random_state)
-            else:
-                logger.info("Using stratified cross-validation")
-                cv_scores = self._stratified_cross_validate(X, y, cv_folds, cv_random_state)
-            
-            # Add confidence intervals
-            cv_scores = self._add_confidence_intervals(cv_scores)
-            
-            # Log comprehensive results
-            self._log_cv_results(cv_scores)
-            
+
+            # Accuracy
+            scores = cross_val_score(self.model, X, y, cv=cv, scoring="accuracy")
+            cv_scores["cv_accuracy_mean"] = scores.mean()
+            cv_scores["cv_accuracy_std"] = scores.std()
+
+            # F1 Score
+            scores = cross_val_score(self.model, X, y, cv=cv, scoring="f1_weighted")
+            cv_scores["cv_f1_mean"] = scores.mean()
+            cv_scores["cv_f1_std"] = scores.std()
+
+            # ROC AUC (if binary classification)
+            if len(np.unique(y)) == 2:
+                scores = cross_val_score(self.model, X, y, cv=cv, scoring="roc_auc")
+                cv_scores["cv_roc_auc_mean"] = scores.mean()
+                cv_scores["cv_roc_auc_std"] = scores.std()
+
+            logger.info(
+                f"Cross-validation complete. Mean accuracy: {cv_scores['cv_accuracy_mean']:.4f} ± {cv_scores['cv_accuracy_std']:.4f}"
+            )
             return cv_scores
 
         except Exception as e:
             logger.error(f"Error in cross-validation for {self.model_name}: {e}")
             raise
-
-    def _stratified_cross_validate(self, X: pd.DataFrame, y: pd.Series, 
-                                 cv_folds: int, cv_random_state: int) -> Dict[str, float]:
-        """Enhanced stratified cross-validation with multiple metrics."""
-        from sklearn.metrics import make_scorer, precision_score, recall_score
-        
-        cv = StratifiedKFold(
-            n_splits=cv_folds,
-            shuffle=self.config["analysis"].get("cv_shuffle", True),
-            random_state=cv_random_state,
-        )
-
-        cv_scores = {}
-        
-        # Define scoring metrics
-        scoring_metrics = {
-            'accuracy': 'accuracy',
-            'f1_weighted': 'f1_weighted',
-            'precision_weighted': make_scorer(precision_score, average='weighted', zero_division=0),
-            'recall_weighted': make_scorer(recall_score, average='weighted', zero_division=0)
-        }
-        
-        # Add ROC AUC for binary classification
-        if len(np.unique(y)) == 2:
-            scoring_metrics['roc_auc'] = 'roc_auc'
-        
-        # Perform cross-validation for each metric
-        for metric_name, scorer in scoring_metrics.items():
-            try:
-                scores = cross_val_score(self.model, X, y, cv=cv, scoring=scorer, n_jobs=-1)
-                cv_scores[f"cv_{metric_name}_mean"] = scores.mean()
-                cv_scores[f"cv_{metric_name}_std"] = scores.std()
-                cv_scores[f"cv_{metric_name}_scores"] = scores.tolist()  # Individual fold scores
-                
-                # Add min/max for better understanding of variance
-                cv_scores[f"cv_{metric_name}_min"] = scores.min()
-                cv_scores[f"cv_{metric_name}_max"] = scores.max()
-                
-            except Exception as e:
-                logger.warning(f"Could not compute {metric_name} in CV: {e}")
-                cv_scores[f"cv_{metric_name}_mean"] = 0.0
-                cv_scores[f"cv_{metric_name}_std"] = 0.0
-        
-        return cv_scores
-    
-    def _temporal_cross_validate(self, X: pd.DataFrame, y: pd.Series, 
-                               cv_folds: int, cv_random_state: int) -> Dict[str, float]:
-        """Temporal cross-validation that respects time order."""
-        from sklearn.model_selection import TimeSeriesSplit
-        from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
-        
-        logger.info("Implementing temporal cross-validation")
-        
-        # Use TimeSeriesSplit for temporal data
-        cv = TimeSeriesSplit(n_splits=cv_folds)
-        
-        cv_scores = {
-            'cv_accuracy_scores': [],
-            'cv_f1_weighted_scores': [],
-            'cv_precision_weighted_scores': [],
-            'cv_recall_weighted_scores': []
-        }
-        
-        if len(np.unique(y)) == 2:
-            cv_scores['cv_roc_auc_scores'] = []
-        
-        # Remove date column for model training if present
-        X_model = X.drop(columns=['date'], errors='ignore')
-        
-        fold_num = 0
-        for train_idx, val_idx in cv.split(X_model):
-            fold_num += 1
-            logger.debug(f"Processing temporal fold {fold_num}/{cv_folds}")
-            
-            try:
-                X_train_fold, X_val_fold = X_model.iloc[train_idx], X_model.iloc[val_idx]
-                y_train_fold, y_val_fold = y.iloc[train_idx], y.iloc[val_idx]
-                
-                # Create a copy of the model for this fold
-                fold_model = self._create_fold_model()
-                fold_model.fit(X_train_fold, y_train_fold)
-                
-                # Make predictions
-                y_pred = fold_model.predict(X_val_fold)
-                y_pred_proba = fold_model.predict_proba(X_val_fold)
-                
-                # Calculate metrics
-                cv_scores['cv_accuracy_scores'].append(accuracy_score(y_val_fold, y_pred))
-                cv_scores['cv_f1_weighted_scores'].append(f1_score(y_val_fold, y_pred, average='weighted', zero_division=0))
-                cv_scores['cv_precision_weighted_scores'].append(precision_score(y_val_fold, y_pred, average='weighted', zero_division=0))
-                cv_scores['cv_recall_weighted_scores'].append(recall_score(y_val_fold, y_pred, average='weighted', zero_division=0))
-                
-                # ROC AUC for binary classification
-                if len(np.unique(y)) == 2 and y_pred_proba is not None:
-                    if y_pred_proba.ndim == 2:
-                        auc_score = roc_auc_score(y_val_fold, y_pred_proba[:, 1])
-                    else:
-                        auc_score = roc_auc_score(y_val_fold, y_pred_proba)
-                    cv_scores['cv_roc_auc_scores'].append(auc_score)
-                
-            except Exception as e:
-                logger.warning(f"Error in temporal fold {fold_num}: {e}")
-                # Add default scores for failed fold
-                cv_scores['cv_accuracy_scores'].append(0.0)
-                cv_scores['cv_f1_weighted_scores'].append(0.0)
-                cv_scores['cv_precision_weighted_scores'].append(0.0)
-                cv_scores['cv_recall_weighted_scores'].append(0.0)
-                if 'cv_roc_auc_scores' in cv_scores:
-                    cv_scores['cv_roc_auc_scores'].append(0.5)
-        
-        # Calculate statistics for each metric
-        final_scores = {}
-        for metric_key, scores_list in cv_scores.items():
-            if scores_list:  # Only process if we have scores
-                metric_name = metric_key.replace('_scores', '')
-                scores_array = np.array(scores_list)
-                final_scores[f"{metric_name}_mean"] = scores_array.mean()
-                final_scores[f"{metric_name}_std"] = scores_array.std()
-                final_scores[f"{metric_name}_min"] = scores_array.min()
-                final_scores[f"{metric_name}_max"] = scores_array.max()
-                final_scores[metric_key] = scores_list
-        
-        return final_scores
-    
-    def _create_fold_model(self):
-        """Create a new model instance for fold training."""
-        if self.model_name == "XGBoost":
-            from src.models import CoralXGBoostModel
-            return CoralXGBoostModel(self.config)
-        else:
-            # For other models, return a copy of the current model
-            return self.__class__(self.config)
-    
-    def _add_confidence_intervals(self, cv_scores: Dict[str, float]) -> Dict[str, float]:
-        """Add 95% confidence intervals to CV results."""
-        import scipy.stats as stats
-        
-        enhanced_scores = cv_scores.copy()
-        
-        for key, value in cv_scores.items():
-            if key.endswith('_mean') and f"{key.replace('_mean', '_std')}" in cv_scores:
-                mean_val = value
-                std_val = cv_scores[key.replace('_mean', '_std')]
-                
-                # Calculate 95% confidence interval
-                n_folds = self.config["analysis"].get("cv_folds", 5)
-                confidence_level = 0.95
-                degrees_freedom = n_folds - 1
-                confidence_interval = stats.t.interval(
-                    confidence_level, degrees_freedom, 
-                    loc=mean_val, scale=std_val/np.sqrt(n_folds)
-                )
-                
-                enhanced_scores[key.replace('_mean', '_ci_lower')] = confidence_interval[0]
-                enhanced_scores[key.replace('_mean', '_ci_upper')] = confidence_interval[1]
-                enhanced_scores[key.replace('_mean', '_ci_width')] = confidence_interval[1] - confidence_interval[0]
-        
-        return enhanced_scores
-    
-    def _log_cv_results(self, cv_scores: Dict[str, float]) -> None:
-        """Log comprehensive cross-validation results."""
-        logger.info(f"Enhanced cross-validation results for {self.model_name}:")
-        
-        # Main metrics
-        main_metrics = ['accuracy', 'f1_weighted', 'precision_weighted', 'recall_weighted', 'roc_auc']
-        
-        for metric in main_metrics:
-            mean_key = f"cv_{metric}_mean"
-            std_key = f"cv_{metric}_std"
-            ci_lower_key = f"cv_{metric}_ci_lower"
-            ci_upper_key = f"cv_{metric}_ci_upper"
-            min_key = f"cv_{metric}_min"
-            max_key = f"cv_{metric}_max"
-            
-            if mean_key in cv_scores:
-                mean_val = cv_scores[mean_key]
-                std_val = cv_scores.get(std_key, 0.0)
-                
-                log_msg = f"  {metric.replace('_', ' ').title()}: {mean_val:.4f} ± {std_val:.4f}"
-                
-                # Add confidence interval if available
-                if ci_lower_key in cv_scores and ci_upper_key in cv_scores:
-                    ci_lower = cv_scores[ci_lower_key]
-                    ci_upper = cv_scores[ci_upper_key]
-                    log_msg += f" [95% CI: {ci_lower:.4f}-{ci_upper:.4f}]"
-                
-                # Add min/max if available
-                if min_key in cv_scores and max_key in cv_scores:
-                    min_val = cv_scores[min_key]
-                    max_val = cv_scores[max_key]
-                    log_msg += f" (range: {min_val:.4f}-{max_val:.4f})"
-                
-                logger.info(log_msg)
-        
-        # Log stability assessment
-        if 'cv_accuracy_std' in cv_scores:
-            stability = self._assess_model_stability(cv_scores)
-            logger.info(f"  Model Stability: {stability}")
-    
-    def _assess_model_stability(self, cv_scores: Dict[str, float]) -> str:
-        """Assess model stability based on CV variance."""
-        accuracy_std = cv_scores.get('cv_accuracy_std', 0.0)
-        
-        if accuracy_std < 0.01:
-            return "Very Stable (low variance)"
-        elif accuracy_std < 0.02:
-            return "Stable"
-        elif accuracy_std < 0.05:
-            return "Moderately Stable"
-        else:
-            return "Unstable (high variance - consider more data or regularization)"
 
     def save_model(self, filepath: str) -> None:
         """
@@ -569,7 +368,7 @@ class CoralXGBoostModel(BaseCoralModel):
             random_state=self.xgb_config.get("random_state", 42),
             objective=self.xgb_config.get("objective", "binary:logistic"),
             eval_metric=self.xgb_config.get("eval_metric", "logloss"),
-            # enable_categorical=True,  # Disabled - not supported in current version
+            enable_categorical=True,  # Enable categorical feature support
             verbosity=0,  # Reduce output verbosity
         )
 
@@ -1056,7 +855,7 @@ class CoralNeuralNetwork(BaseCoralModel):
         self, X: pd.DataFrame, y: pd.Series, cv_folds: int, random_state: int
     ) -> Dict[str, float]:
         """
-        Enhanced custom cross-validation implementation for Neural Networks.
+        Custom cross-validation implementation for Neural Networks.
 
         Args:
             X: Features
@@ -1065,13 +864,10 @@ class CoralNeuralNetwork(BaseCoralModel):
             random_state: Random state for reproducibility
 
         Returns:
-            Dictionary of enhanced cross-validation metrics
+            Dictionary of cross-validation metrics
         """
         try:
             from sklearn.model_selection import StratifiedKFold
-            from sklearn.metrics import precision_score, recall_score
-
-            logger.info(f"Starting enhanced Neural Network cross-validation with {cv_folds} folds")
 
             # Create cross-validation strategy
             cv = StratifiedKFold(
@@ -1082,113 +878,89 @@ class CoralNeuralNetwork(BaseCoralModel):
             original_model = self.model
             original_scaler = self.scaler
 
-            # Enhanced lists to store fold results
-            fold_metrics = {
-                'accuracy': [],
-                'f1_weighted': [],
-                'precision_weighted': [],
-                'recall_weighted': [],
-                'roc_auc': []
-            }
+            # Lists to store fold results
+            fold_accuracies = []
+            fold_f1_scores = []
+            fold_roc_aucs = []
 
             # Perform cross-validation
             for fold, (train_idx, val_idx) in enumerate(cv.split(X, y)):
-                logger.info(f"Processing Neural Network fold {fold + 1}/{cv_folds}")
+                logger.debug(f"Processing fold {fold + 1}/{cv_folds}")
 
-                try:
-                    # Split data
-                    X_fold_train, X_fold_val = X.iloc[train_idx], X.iloc[val_idx]
-                    y_fold_train, y_fold_val = y.iloc[train_idx], y.iloc[val_idx]
+                # Split data
+                X_fold_train, X_fold_val = X.iloc[train_idx], X.iloc[val_idx]
+                y_fold_train, y_fold_val = y.iloc[train_idx], y.iloc[val_idx]
 
-                    # Create new model and scaler for this fold
-                    self.scaler = StandardScaler()
+                # Create new model and scaler for this fold
+                self.scaler = StandardScaler()
 
-                    # Process training data
-                    X_fold_train_numeric = self._convert_to_numeric(X_fold_train)
-                    X_fold_train_scaled = self.scaler.fit_transform(X_fold_train_numeric)
+                # Process training data
+                X_fold_train_numeric = self._convert_to_numeric(X_fold_train)
+                X_fold_train_scaled = self.scaler.fit_transform(X_fold_train_numeric)
 
-                    # Process validation data
-                    X_fold_val_numeric = self._convert_to_numeric(X_fold_val)
-                    X_fold_val_scaled = self.scaler.transform(X_fold_val_numeric)
+                # Process validation data
+                X_fold_val_numeric = self._convert_to_numeric(X_fold_val)
+                X_fold_val_scaled = self.scaler.transform(X_fold_val_numeric)
 
-                    # Build and train model for this fold
-                    self.model = self._build_model(X_fold_train_scaled.shape[1])
+                # Build and train model for this fold
+                self.model = self._build_model(X_fold_train_scaled.shape[1])
 
-                    # Enhanced training with early stopping for CV
-                    from tensorflow.keras.callbacks import EarlyStopping
-                    
-                    early_stopping = EarlyStopping(
-                        monitor='val_loss',
-                        patience=5,
-                        restore_best_weights=True,
-                        verbose=0
-                    )
+                # Train with reduced epochs for CV
+                self.model.fit(
+                    X_fold_train_scaled,
+                    y_fold_train,
+                    epochs=min(
+                        50, self.nn_config.get("epochs", 100)
+                    ),  # Reduced epochs for CV
+                    batch_size=self.nn_config.get("batch_size", 32),
+                    validation_split=0.1,  # Small validation split
+                    verbose=0,
+                )
 
-                    # Train with optimized parameters for CV
-                    history = self.model.fit(
-                        X_fold_train_scaled,
-                        y_fold_train,
-                        epochs=min(30, self.nn_config.get("epochs", 100)),  # Reduced for CV
-                        batch_size=self.nn_config.get("batch_size", 32),
-                        validation_split=0.15,  # Internal validation
-                        callbacks=[early_stopping],
-                        verbose=0,
-                    )
+                # Make predictions
+                y_pred_proba = self.model.predict(X_fold_val_scaled, verbose=0)
+                y_pred = (y_pred_proba > 0.5).astype(int).flatten()
 
-                    # Make predictions
-                    y_pred_proba = self.model.predict(X_fold_val_scaled, verbose=0)
-                    y_pred = (y_pred_proba > 0.5).astype(int).flatten()
+                # Calculate metrics
+                fold_accuracy = accuracy_score(y_fold_val, y_pred)
+                fold_f1 = f1_score(
+                    y_fold_val, y_pred, average="weighted", zero_division=0
+                )
+                fold_roc_auc = roc_auc_score(y_fold_val, y_pred_proba.flatten())
 
-                    # Calculate comprehensive metrics
-                    fold_metrics['accuracy'].append(accuracy_score(y_fold_val, y_pred))
-                    fold_metrics['f1_weighted'].append(f1_score(y_fold_val, y_pred, average="weighted", zero_division=0))
-                    fold_metrics['precision_weighted'].append(precision_score(y_fold_val, y_pred, average="weighted", zero_division=0))
-                    fold_metrics['recall_weighted'].append(recall_score(y_fold_val, y_pred, average="weighted", zero_division=0))
-                    fold_metrics['roc_auc'].append(roc_auc_score(y_fold_val, y_pred_proba.flatten()))
-
-                    logger.debug(f"Fold {fold + 1} completed - Accuracy: {fold_metrics['accuracy'][-1]:.4f}")
-
-                except Exception as fold_error:
-                    logger.warning(f"Error in Neural Network fold {fold + 1}: {fold_error}")
-                    # Add default values for failed fold
-                    for metric in fold_metrics:
-                        fold_metrics[metric].append(0.0 if metric != 'roc_auc' else 0.5)
+                fold_accuracies.append(fold_accuracy)
+                fold_f1_scores.append(fold_f1)
+                fold_roc_aucs.append(fold_roc_auc)
 
             # Restore original model and scaler
             self.model = original_model
             self.scaler = original_scaler
 
-            # Calculate enhanced statistics
-            cv_scores = {}
-            for metric_name, scores in fold_metrics.items():
-                if scores:  # Only process if we have scores
-                    scores_array = np.array(scores)
-                    cv_scores[f"cv_{metric_name}_mean"] = scores_array.mean()
-                    cv_scores[f"cv_{metric_name}_std"] = scores_array.std()
-                    cv_scores[f"cv_{metric_name}_min"] = scores_array.min()
-                    cv_scores[f"cv_{metric_name}_max"] = scores_array.max()
-                    cv_scores[f"cv_{metric_name}_scores"] = scores
+            # Calculate mean and std
+            cv_scores = {
+                "cv_accuracy_mean": np.mean(fold_accuracies),
+                "cv_accuracy_std": np.std(fold_accuracies),
+                "cv_f1_mean": np.mean(fold_f1_scores),
+                "cv_f1_std": np.std(fold_f1_scores),
+                "cv_roc_auc_mean": np.mean(fold_roc_aucs),
+                "cv_roc_auc_std": np.std(fold_roc_aucs),
+            }
 
-            # Add confidence intervals
-            cv_scores = self._add_confidence_intervals(cv_scores)
-
-            # Log enhanced results
-            logger.info(f"Enhanced Neural Network cross-validation complete:")
-            logger.info(f"  Accuracy: {cv_scores.get('cv_accuracy_mean', 0):.4f} ± {cv_scores.get('cv_accuracy_std', 0):.4f}")
-            logger.info(f"  F1-Score: {cv_scores.get('cv_f1_weighted_mean', 0):.4f} ± {cv_scores.get('cv_f1_weighted_std', 0):.4f}")
-            logger.info(f"  ROC-AUC: {cv_scores.get('cv_roc_auc_mean', 0):.4f} ± {cv_scores.get('cv_roc_auc_std', 0):.4f}")
-
+            logger.info(
+                f"Neural Network cross-validation complete. Mean accuracy: {cv_scores['cv_accuracy_mean']:.4f} ± {cv_scores['cv_accuracy_std']:.4f}"
+            )
             return cv_scores
 
         except Exception as e:
-            logger.error(f"Error in enhanced Neural Network cross-validation: {e}")
-            # Return enhanced default values
+            logger.error(f"Error in custom cross-validation for Neural Network: {e}")
+            # Return default values if CV fails
             return {
-                "cv_accuracy_mean": 0.0, "cv_accuracy_std": 0.0,
-                "cv_f1_weighted_mean": 0.0, "cv_f1_weighted_std": 0.0,
-                "cv_precision_weighted_mean": 0.0, "cv_precision_weighted_std": 0.0,
-                "cv_recall_weighted_mean": 0.0, "cv_recall_weighted_std": 0.0,
-                "cv_roc_auc_mean": 0.5, "cv_roc_auc_std": 0.0,
+                "cv_accuracy_mean": 0.0,
+                "cv_accuracy_std": 0.0,
+                "cv_f1_mean": 0.0,
+                "cv_f1_std": 0.0,
+                "cv_roc_auc_mean": 0.0,
+                "cv_roc_auc_std": 0.0,
             }
 
     def _convert_to_numeric(self, X: pd.DataFrame) -> pd.DataFrame:
