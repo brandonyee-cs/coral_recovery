@@ -1,0 +1,298 @@
+{
+ "bay": {
+  "boosted": {
+   "random": 0.8134,
+   "fine": 0.6079,
+   "fine_gap": 0.2056,
+   "fine_gap_ci": [
+    0.1337,
+    0.2686
+   ],
+   "fine_ci": [
+    0.521,
+    0.7012
+   ]
+  },
+  "logistic": {
+   "random": 0.7192,
+   "fine": 0.6862,
+   "fine_gap": 0.033,
+   "fine_gap_ci": [
+    0.0156,
+    0.054
+   ],
+   "fine_ci": [
+    0.6086,
+    0.7536
+   ]
+  }
+ },
+ "bay_variants": {
+  "boosted_weight1": {
+   "random": 0.8136,
+   "loso": 0.6219
+  },
+  "boosted_drop_4_14": {
+   "random": 0.8113,
+   "loso": 0.5933
+  },
+  "logistic_drop_4_14": {
+   "random": 0.7146,
+   "loso": 0.686
+  },
+  "logistic_species_dhw": {
+   "random": 0.6215,
+   "loso": 0.5656
+  }
+ },
+ "global": {
+  "boosted": {
+   "random": 0.9461,
+   "fine": 0.8951,
+   "coarse": 0.7739,
+   "fine_gap": 0.051,
+   "fine_gap_ci": [
+    0.0387,
+    0.073
+   ],
+   "fine_ci": [
+    0.8524,
+    0.9168
+   ],
+   "coarse_gap": 0.1722,
+   "coarse_gap_ci": [
+    0.1173,
+    0.2491
+   ],
+   "coarse_ci": [
+    0.6776,
+    0.8375
+   ]
+  },
+  "logistic": {
+   "random": 0.7849,
+   "fine": 0.7814,
+   "coarse": 0.6917,
+   "fine_gap": 0.0035,
+   "fine_gap_ci": [
+    0.0023,
+    0.0056
+   ],
+   "fine_ci": [
+    0.6904,
+    0.8344
+   ],
+   "coarse_gap": 0.0932,
+   "coarse_gap_ci": [
+    0.0335,
+    0.1521
+   ],
+   "coarse_ci": [
+    0.5983,
+    0.7737
+   ]
+  }
+ },
+ "global_program_only": {
+  "logistic": {
+   "random": 0.7549,
+   "fine": 0.75,
+   "coarse": 0.7177,
+   "fine_gap": 0.0049,
+   "fine_gap_ci": [
+    -0.0014,
+    0.0134
+   ],
+   "fine_ci": [
+    0.6398,
+    0.8267
+   ],
+   "coarse_gap": 0.0373,
+   "coarse_gap_ci": [
+    0.0016,
+    0.0752
+   ],
+   "coarse_ci": [
+    0.596,
+    0.816
+   ]
+  }
+ },
+ "global_latlon_program": {
+  "logistic": {
+   "random": 0.79,
+   "fine": 0.7886,
+   "coarse": 0.7437,
+   "fine_gap": 0.0013,
+   "fine_gap_ci": [
+    0.0002,
+    0.0038
+   ],
+   "fine_ci": [
+    0.6742,
+    0.8544
+   ],
+   "coarse_gap": 0.0462,
+   "coarse_gap_ci": [
+    -0.0103,
+    0.118
+   ],
+   "coarse_ci": [
+    0.627,
+    0.8392
+   ]
+  }
+ },
+ "global_dedup": {
+  "boosted": {
+   "random": 0.9374,
+   "fine": 0.9141,
+   "coarse": 0.8047,
+   "fine_gap": 0.0234,
+   "fine_gap_ci": [
+    0.0147,
+    0.038
+   ],
+   "fine_ci": [
+    0.8726,
+    0.931
+   ],
+   "coarse_gap": 0.1327,
+   "coarse_gap_ci": [
+    0.0916,
+    0.2036
+   ],
+   "coarse_ci": [
+    0.7042,
+    0.855
+   ]
+  },
+  "logistic": {
+   "random": 0.8203,
+   "fine": 0.8191,
+   "coarse": 0.6816,
+   "fine_gap": 0.0013,
+   "fine_gap_ci": [
+    0.0006,
+    0.0022
+   ],
+   "fine_ci": [
+    0.7325,
+    0.8586
+   ],
+   "coarse_gap": 0.1388,
+   "coarse_gap_ci": [
+    0.0597,
+    0.206
+   ],
+   "coarse_ci": [
+    0.5841,
+    0.7633
+   ]
+  }
+ },
+ "reefcheck": {
+  "boosted": {
+   "random": 0.8249,
+   "fine": 0.8086,
+   "coarse": 0.5801,
+   "fine_gap": 0.0163,
+   "fine_gap_ci": [
+    0.0105,
+    0.0245
+   ],
+   "fine_ci": [
+    0.7667,
+    0.8399
+   ],
+   "coarse_gap": 0.2448,
+   "coarse_gap_ci": [
+    0.1998,
+    0.2882
+   ],
+   "coarse_ci": [
+    0.5298,
+    0.6275
+   ]
+  },
+  "logistic": {
+   "random": 0.615,
+   "fine": 0.6117,
+   "coarse": 0.4754,
+   "fine_gap": 0.0033,
+   "fine_gap_ci": [
+    0.0008,
+    0.0055
+   ],
+   "fine_ci": [
+    0.5464,
+    0.6791
+   ],
+   "coarse_gap": 0.1395,
+   "coarse_gap_ci": [
+    -0.0032,
+    0.2692
+   ],
+   "coarse_ci": [
+    0.3913,
+    0.5826
+   ]
+  }
+ },
+ "maui_recovery": {
+  "boosted": {
+   "random": 0.8607,
+   "fine": 0.8226,
+   "fine_gap": 0.0381,
+   "fine_gap_ci": [
+    0.0105,
+    0.0633
+   ],
+   "fine_ci": [
+    0.7794,
+    0.8646
+   ]
+  },
+  "logistic": {
+   "random": 0.8685,
+   "fine": 0.8481,
+   "fine_gap": 0.0205,
+   "fine_gap_ci": [
+    0.0074,
+    0.0288
+   ],
+   "fine_ci": [
+    0.7934,
+    0.8958
+   ]
+  }
+ },
+ "maui_onset": {
+  "boosted": {
+   "random": 0.8286,
+   "fine": 0.7963,
+   "fine_gap": 0.0322,
+   "fine_gap_ci": [
+    0.0078,
+    0.055
+   ],
+   "fine_ci": [
+    0.708,
+    0.8657
+   ]
+  },
+  "logistic": {
+   "random": 0.8392,
+   "fine": 0.814,
+   "fine_gap": 0.0251,
+   "fine_gap_ci": [
+    0.0046,
+    0.053
+   ],
+   "fine_ci": [
+    0.7108,
+    0.8927
+   ]
+  }
+ }
+}

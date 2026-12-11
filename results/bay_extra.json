@@ -1,0 +1,57 @@
+{
+ "boosted": {
+  "random": 0.8134,
+  "loso": 0.6079,
+  "within_site_random": [
+   0.7065,
+   29
+  ],
+  "within_site_loso": [
+   0.5781,
+   29
+  ]
+ },
+ "logistic": {
+  "random": 0.7192,
+  "loso": 0.6862,
+  "within_site_random": [
+   0.6181,
+   29
+  ],
+  "within_site_loso": [
+   0.6167,
+   29
+  ]
+ },
+ "loso_null_constant_prevalence": 0.3057,
+ "memoriser_onehot": {
+  "random": 0.8108,
+  "loso": 0.3425
+ },
+ "loss_difference_boosted_minus_logistic": {
+  "est": 0.1726,
+  "ci": [
+   0.1088,
+   0.241
+  ]
+ },
+ "heldout_difference_boosted_minus_logistic": {
+  "est": -0.0784,
+  "ci": [
+   -0.1261,
+   -0.0261
+  ]
+ },
+ "ceiling_loo": 0.8105,
+ "ceiling_plugin_full_share": 0.8234,
+ "ceiling_split_half": 0.8081,
+ "share_pos_neg_pairs_within_profile": 0.0053,
+ "boosted_without_2017_site_means": {
+  "random": 0.8135,
+  "loso": 0.6015
+ },
+ "boosted_species_dhw_only": {
+  "random": 0.7875,
+  "loso": 0.5569
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "random_rows": [
+  0.8132289847890982,
+  0.00022874978000408
+ ],
+ "group_pointID": 0.8121682677627302,
+ "group_cell": 0.6572826902410269,
+ "leave_site_out": 0.6078614261825188,
+ "leave_site_out_ci": [
+  0.5209698227349079,
+  0.7011769354503716,
+  500
+ ],
+ "leave_site_out_within_site_mean_auc": [
+  0.578098502997383,
+  29
+ ],
+ "oracle_cell_prevalence_auc": 0.7861299769753612,
+ "oracle_site_prevalence_auc": 0.7017260269064224,
+ "n_rows": 31918,
+ "n_cells": 132,
+ "n_sites": 30
+}

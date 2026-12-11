@@ -1,0 +1,14 @@
+{
+ "repeated_profiles": 11359,
+ "share_repeated_profiles_mixed_labels": 0.0034,
+ "prevalence_by_program": {
+  "AGRRA": 0.5822,
+  "Donner": 1.0,
+  "FRRP": 0.916,
+  "Kumagai": 0.5015,
+  "Reef_Check": 0.3393
+ },
+ "raw_file": {
+  "rows": 41361
+ }
+}

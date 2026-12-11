@@ -1,0 +1,108 @@
+{
+ "recovery": {
+  "pairs": 982,
+  "colonies": 622,
+  "rate": 0.753,
+  "A": {
+   "loso_auc": 0.7802,
+   "ci_colony_boot": [
+    0.7432,
+    0.816
+   ]
+  },
+  "B": {
+   "loso_auc": 0.8078,
+   "ci_colony_boot": [
+    0.7741,
+    0.8458
+   ],
+   "diff_vs_A": [
+    0.0276,
+    0.0105,
+    0.0457
+   ]
+  },
+  "C": {
+   "loso_auc": 0.7869,
+   "ci_colony_boot": [
+    0.7512,
+    0.8235
+   ],
+   "diff_vs_A": [
+    0.0067,
+    0.0007,
+    0.0132
+   ]
+  },
+  "D": {
+   "loso_auc": 0.8489,
+   "ci_colony_boot": [
+    0.8215,
+    0.8745
+   ],
+   "diff_vs_A": [
+    0.0687,
+    0.0476,
+    0.0904
+   ]
+  },
+  "D_split_compare": {
+   "random_records": 0.8685,
+   "grouped_by_genet": 0.8726,
+   "leave_site_out": 0.8489
+  }
+ },
+ "onset": {
+  "pairs": 3337,
+  "colonies": 1563,
+  "rate": 0.345,
+  "A": {
+   "loso_auc": 0.784,
+   "ci_colony_boot": [
+    0.768,
+    0.7998
+   ]
+  },
+  "B": {
+   "loso_auc": 0.7825,
+   "ci_colony_boot": [
+    0.7668,
+    0.7987
+   ],
+   "diff_vs_A": [
+    -0.0015,
+    -0.0048,
+    0.0017
+   ]
+  },
+  "C": {
+   "loso_auc": 0.7834,
+   "ci_colony_boot": [
+    0.7674,
+    0.7988
+   ],
+   "diff_vs_A": [
+    -0.0006,
+    -0.0015,
+    0.0003
+   ]
+  },
+  "D": {
+   "loso_auc": 0.8146,
+   "ci_colony_boot": [
+    0.7987,
+    0.8289
+   ],
+   "diff_vs_A": [
+    0.0306,
+    0.023,
+    0.0378
+   ]
+  },
+  "D_split_compare": {
+   "random_records": 0.8392,
+   "grouped_by_genet": 0.838,
+   "leave_site_out": 0.8146
+  }
+ }
+}

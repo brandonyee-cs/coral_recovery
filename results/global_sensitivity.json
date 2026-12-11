@@ -1,0 +1,57 @@
+{
+ "share_rows_in_repeated_profiles": 0.6768,
+ "share_repeated_profile_rows_reefcheck": 0.9621,
+ "dedup_n": 22514,
+ "dedup": {
+  "random": {
+   "mean": 0.9383,
+   "sd": 0.0007
+  },
+  "site": {
+   "mean": 0.9145,
+   "sd": 0.0006
+  },
+  "country": {
+   "mean": 0.8068,
+   "sd": 0.0017
+  }
+ },
+ "reefcheck_only": {
+  "n": 11120,
+  "random": 0.8371,
+  "site": 0.8155,
+  "country": 0.5117
+ },
+ "other_only": {
+  "n": 11394,
+  "random": 0.9769,
+  "site": 0.9357,
+  "country": 0.8785
+ },
+ "units": {
+  "sites": 0.8951,
+  "random_89_site_groups": 0.8933,
+  "kmeans_89": 0.7986,
+  "kmeans_500": 0.832,
+  "kmeans_2000": 0.8665
+ },
+ "partitions": {
+  "global_countries": {
+   "mean": 0.7582,
+   "min": 0.7416,
+   "max": 0.7711
+  },
+  "reefcheck_regions": {
+   "mean": 0.5345,
+   "min": 0.5096,
+   "max": 0.5455
+  }
+ },
+ "reefcheck_region_held": {
+  "auc": 0.5801,
+  "ci": [
+   0.5298,
+   0.6275
+  ]
+ }
+}

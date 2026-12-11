@@ -1,0 +1,7 @@
+{'coords': 2, 'depth': 1, 'time': 2, 'site': 5, 'thermal': 32, 'other': 0}
+all 0.7741
+coords 0.7692 0.5975
+depth 0.7602 0.6519
+time 0.7641 0.6175
+site 0.7625 0.5702
+thermal 0.7472 0.7491

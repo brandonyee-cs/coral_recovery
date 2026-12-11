@@ -1,0 +1,117 @@
+{
+ "bay": {
+  "n": 31918,
+  "prevalence": 0.1832,
+  "distinct_profile_share": 0.0097,
+  "share_in_profiles_ge10": 0.9908,
+  "profile_loo_ceiling": 0.8105,
+  "unit_loo_ceiling": 0.7746,
+  "constant_share_in_unit": 0.9333,
+  "auc": {
+   "random": {
+    "mean": 0.8132,
+    "sd": 0.0003
+   },
+   "colony": {
+    "mean": 0.8121,
+    "sd": 0.0001
+   },
+   "cell": {
+    "mean": 0.66,
+    "sd": 0.002
+   },
+   "site5": {
+    "mean": 0.6179,
+    "sd": 0.0061
+   },
+   "loso_site": {
+    "mean": 0.6092,
+    "sd": 0.0039
+   }
+  }
+ },
+ "global": {
+  "n": 34515,
+  "prevalence": 0.5182,
+  "distinct_profile_share": 0.6523,
+  "share_in_profiles_ge10": 0.0035,
+  "profile_loo_ceiling": 0.9691,
+  "unit_loo_ceiling": 0.97,
+  "constant_share_in_unit": 0.2619,
+  "auc": {
+   "random": {
+    "mean": 0.9461,
+    "sd": 0.0001
+   },
+   "site": {
+    "mean": 0.8949,
+    "sd": 0.0004
+   },
+   "country": {
+    "mean": 0.7748,
+    "sd": 0.0022
+   }
+  }
+ },
+ "reefcheck": {
+  "n": 9501,
+  "prevalence": 0.3379,
+  "distinct_profile_share": 0.9794,
+  "share_in_profiles_ge10": 0.0011,
+  "profile_loo_ceiling": 0.5196,
+  "unit_loo_ceiling": 0.6657,
+  "constant_share_in_unit": 0.0909,
+  "auc": {
+   "random": {
+    "mean": 0.8263,
+    "sd": 0.0014
+   },
+   "site": {
+    "mean": 0.8087,
+    "sd": 0.0009
+   },
+   "region": {
+    "mean": 0.5751,
+    "sd": 0.0052
+   }
+  }
+ },
+ "maui_recovery": {
+  "n": 982,
+  "prevalence": 0.7525,
+  "distinct_profile_share": 1.0,
+  "share_in_profiles_ge10": 0.0,
+  "profile_loo_ceiling": 0.5,
+  "unit_loo_ceiling": 0.7782,
+  "constant_share_in_unit": 0.3333,
+  "auc": {
+   "random": {
+    "mean": 0.8579,
+    "sd": 0.0047
+   },
+   "site": {
+    "mean": 0.8236,
+    "sd": 0.0007
+   }
+  }
+ },
+ "maui_onset": {
+  "n": 3337,
+  "prevalence": 0.3449,
+  "distinct_profile_share": 1.0,
+  "share_in_profiles_ge10": 0.0,
+  "profile_loo_ceiling": 0.5,
+  "unit_loo_ceiling": 0.7874,
+  "constant_share_in_unit": 0.3333,
+  "auc": {
+   "random": {
+    "mean": 0.8275,
+    "sd": 0.0019
+   },
+   "site": {
+    "mean": 0.7963,
+    "sd": 0.0004
+   }
+  }
+ }
+}

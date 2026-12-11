@@ -1,15 +1,15 @@
-Code associated with:
+# Random-split scores and site transfer in coral bleaching surveys
 
-## Predicting Coral Bleaching Recovery From Genetic patterns in *Montipora capitata* across an environmental mosaic in Kāneʻohe Bay
+Code and aggregate results for the paper of the same name (Brandon Yee). It audits random-split evaluation of coral bleaching models in one bay survey and three public coral datasets, and provides a small module, `clusterceiling`, that reports a leave-one-out recall benchmark, repeated-profile statistics and the loss between random and held-out folds.
 
-#### Brandon Yee \*<sup>1</sup>, Mihir Tekal \*<sup>2</sup>, Sreehari Vijaybhaskar <sup>3</sup>, Daniel Rittschof <sup>4</sup>, Ty Roach <sup>4</sup>
+- `clusterceiling/`: the module (about 80 lines) and `tests_cc/` (7 tests; `python -m pytest tests_cc`).
+- `code/`: the analysis scripts. Each script's docstring states its design; run from the repository root.
+- `results/`: aggregate outputs (JSON, CSV and a few logs) that the paper's numbers are taken from. No record-level data.
+- `data/README.md`: where to download the public datasets. The bay survey file is not included.
 
-<sup>1</sup> Weston High School, CT 06883, USA
+```
+pip install -r requirements.txt
+python -m pytest tests_cc
+```
 
-<sup>2</sup> John P. Stevens High School, NJ 08820, USA
-
-<sup>3</sup> Independence High School, TX 75035, USA
-
-<sup>4</sup> Duke University, NC 27708, USA
-
-Data from [Genetic patterns in Montipora capitata across an environmental mosaic in Kāneʻohe Bay](https://github.com/druryc/mcap_clonality)
+The earlier pipeline that this repository used to hold (random-split models of a "recovery" label) is on the `legacy` branch. Its reported accuracy comes from a random split of records whose covariates are constant within each site visit, and it should not be read as evidence of predictive skill; see the paper.

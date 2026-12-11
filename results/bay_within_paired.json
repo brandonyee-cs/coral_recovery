@@ -1,0 +1,19 @@
+{
+ "sites": 29,
+ "within_loss_boosted": 0.1284,
+ "within_loss_logistic": 0.0014,
+ "within_loss_difference": {
+  "est": 0.127,
+  "ci": [
+   0.0703,
+   0.1838
+  ]
+ },
+ "within_heldout_difference_boosted_minus_logistic": {
+  "est": -0.0386,
+  "ci": [
+   -0.0781,
+   -0.0013
+  ]
+ }
+}

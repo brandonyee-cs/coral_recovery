@@ -1,0 +1,119 @@
+cells kept 124 of 132 sites 28
+grand_mean {'skill': 0.0, 'ci': (0.0, 0.0), 'spearman': None}
+ridge:dhw_only {'skill': 0.02484, 'ci': (-0.09501, 0.14011), 'spearman': 0.20569}
+ridge:thermal {'skill': 0.05534, 'ci': (-0.02245, 0.14419), 'spearman': 0.21697}
+ridge:all_covariates {'skill': 0.23465, 'ci': (-0.01481, 0.41173), 'spearman': 0.4633}
+ridge:all_plus_species_mix {'skill': 0.18931, 'ci': (-0.06202, 0.37352), 'spearman': 0.4268}
+gbr:all_covariates {'skill': 0.00613, 'ci': (-0.18693, 0.18218), 'spearman': 0.28777}
+gbr:all_plus_species_mix {'skill': -0.07739, 'ci': (-0.30197, 0.113), 'spearman': 0.20506}
+forecast pairs 86 sites 27
+forecast persistence (copy current visit) {'skill': 0.14346, 'ci': (-0.35154, 0.44924)}
+forecast site history mean {'skill': 0.16782, 'ci': (-0.18968, 0.41667)}
+forecast ridge: prev_t {'skill': 0.2239, 'ci': (0.0495, 0.33813)}
+forecast ridge: dhw_next {'skill': -0.04149, 'ci': (-0.25924, 0.11255)}
+forecast ridge: prev_t + dhw_next {'skill': 0.20539, 'ci': (-0.01257, 0.37694)}
+forecast ridge: prev_t + d_dhw {'skill': 0.33429, 'ci': (0.11256, 0.48764)}
+{
+ "cell": {
+  "grand_mean": {
+   "skill": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "spearman": null
+  },
+  "ridge:dhw_only": {
+   "skill": 0.02484,
+   "ci": [
+    -0.09501,
+    0.14011
+   ],
+   "spearman": 0.20569
+  },
+  "ridge:thermal": {
+   "skill": 0.05534,
+   "ci": [
+    -0.02245,
+    0.14419
+   ],
+   "spearman": 0.21697
+  },
+  "ridge:all_covariates": {
+   "skill": 0.23465,
+   "ci": [
+    -0.01481,
+    0.41173
+   ],
+   "spearman": 0.4633
+  },
+  "ridge:all_plus_species_mix": {
+   "skill": 0.18931,
+   "ci": [
+    -0.06202,
+    0.37352
+   ],
+   "spearman": 0.4268
+  },
+  "gbr:all_covariates": {
+   "skill": 0.00613,
+   "ci": [
+    -0.18693,
+    0.18218
+   ],
+   "spearman": 0.28777
+  },
+  "gbr:all_plus_species_mix": {
+   "skill": -0.07739,
+   "ci": [
+    -0.30197,
+    0.113
+   ],
+   "spearman": 0.20506
+  }
+ },
+ "forecast": {
+  "persistence (copy current visit)": {
+   "skill": 0.14346,
+   "ci": [
+    -0.35154,
+    0.44924
+   ]
+  },
+  "site history mean": {
+   "skill": 0.16782,
+   "ci": [
+    -0.18968,
+    0.41667
+   ]
+  },
+  "ridge: prev_t": {
+   "skill": 0.2239,
+   "ci": [
+    0.0495,
+    0.33813
+   ]
+  },
+  "ridge: dhw_next": {
+   "skill": -0.04149,
+   "ci": [
+    -0.25924,
+    0.11255
+   ]
+  },
+  "ridge: prev_t + dhw_next": {
+   "skill": 0.20539,
+   "ci": [
+    -0.01257,
+    0.37694
+   ]
+  },
+  "ridge: prev_t + d_dhw": {
+   "skill": 0.33429,
+   "ci": [
+    0.11256,
+    0.48764
+   ]
+  }
+ }
+}

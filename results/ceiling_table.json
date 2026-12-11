@@ -1,0 +1,64 @@
+{
+ "bay": {
+  "n": 31918,
+  "prevalence": 0.183,
+  "unit_clusters": 132,
+  "constant_share_in_unit": 0.933,
+  "distinct_profile_share": 0.01,
+  "unit_loo_ceiling": 0.7746,
+  "profile_loo_ceiling": 0.8105,
+  "share_in_profiles_ge10": 0.991,
+  "random_auc": 0.8144,
+  "held_site_auc": 0.6257
+ },
+ "gcbd": {
+  "n": 34515,
+  "prevalence": 0.518,
+  "unit_clusters": 17080,
+  "constant_share_in_unit": 0.262,
+  "distinct_profile_share": 0.652,
+  "unit_loo_ceiling": 0.97,
+  "profile_loo_ceiling": 0.9691,
+  "share_in_profiles_ge10": 0.003,
+  "random_auc": 0.9278,
+  "held_site_auc": 0.8911,
+  "held_country_auc": 0.7741
+ },
+ "reefcheck": {
+  "n": 9501,
+  "prevalence": 0.338,
+  "unit_clusters": 7027,
+  "constant_share_in_unit": 0.091,
+  "distinct_profile_share": 0.979,
+  "unit_loo_ceiling": 0.6657,
+  "profile_loo_ceiling": 0.5196,
+  "share_in_profiles_ge10": 0.001,
+  "random_auc": 0.8155,
+  "held_site_auc": 0.8033,
+  "held_region_auc": 0.5703
+ },
+ "maui_recovery": {
+  "n": 982,
+  "prevalence": 0.753,
+  "unit_clusters": 24,
+  "constant_share_in_unit": 0.333,
+  "distinct_profile_share": 1.0,
+  "unit_loo_ceiling": 0.7782,
+  "profile_loo_ceiling": 0.5,
+  "share_in_profiles_ge10": 0.0,
+  "random_auc": 0.8638,
+  "held_site_auc": 0.8276
+ },
+ "maui_onset": {
+  "n": 3337,
+  "prevalence": 0.345,
+  "unit_clusters": 24,
+  "constant_share_in_unit": 0.333,
+  "distinct_profile_share": 1.0,
+  "unit_loo_ceiling": 0.7874,
+  "profile_loo_ceiling": 0.5,
+  "share_in_profiles_ge10": 0.0,
+  "random_auc": 0.8311,
+  "held_site_auc": 0.8046
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "bay_loso": 0.3057,
+ "bay_site5": 0.4434,
+ "global_site": 0.4901,
+ "global_country": 0.3628,
+ "dedup_site": 0.4943,
+ "dedup_country": 0.3131,
+ "global_country_program_prevalence_predictor": 0.7104,
+ "reefcheck_site": 0.4918,
+ "reefcheck_region": 0.4336,
+ "maui_recovery_site": 0.3376,
+ "maui_onset_site": 0.4183
+}

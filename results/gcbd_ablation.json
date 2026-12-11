@@ -1,0 +1,13 @@
+{
+ "all": 0.7741,
+ "drop_coords": 0.7692,
+ "only_coords": 0.5975,
+ "drop_depth": 0.7602,
+ "only_depth": 0.6519,
+ "drop_time": 0.7641,
+ "only_time": 0.6175,
+ "drop_site": 0.7625,
+ "only_site": 0.5702,
+ "drop_thermal": 0.7472,
+ "only_thermal": 0.7491
+}
