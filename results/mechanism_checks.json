@@ -1,0 +1,31 @@
+{
+ "boosted_within_cell": {
+  "random": 0.5188642209781908,
+  "loso": 0.546116564904883,
+  "n_cells": 126
+ },
+ "boosted_within_site": {
+  "random": 0.7064935588268637,
+  "loso": 0.578098502997383
+ },
+ "boosted_cellmean_random_pooled_auc": 0.7844103697644228,
+ "boosted_cellmean_random_within_site": 0.6653147886147603,
+ "boosted_cellmean_loso_pooled_auc": 0.6036617573052425,
+ "boosted_cellmean_loso_within_site": 0.5593313814423071,
+ "logistic_dhw_loso": {
+  "pooled": 0.5792661338161974,
+  "within_site": 0.5971121592684379
+ },
+ "logistic_max_dhw_loso": {
+  "pooled": 0.4361081020565218,
+  "within_site": 0.5
+ },
+ "dhw_raw_score": {
+  "pooled": 0.6166362334658646,
+  "within_site": 0.5971121592684379
+ },
+ "dhw_ge4_binary": {
+  "pooled": 0.6142741154998208,
+  "within_site": 0.557883840341191
+ }
+}

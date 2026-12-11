@@ -1,0 +1,31 @@
+{
+ "dhw_within_site": 0.5971121592684379,
+ "boosted_site_seed0_within": 0.578098502997383,
+ "boosted_site_seed0_pooled": 0.6078614261825188,
+ "boosted_site_seed1_within": 0.5804379342048342,
+ "boosted_site_seed1_pooled": 0.6052020807764187,
+ "boosted_site_seed2_within": 0.5595319084876716,
+ "boosted_site_seed2_pooled": 0.6144152031666666,
+ "logistic_site_within": 0.6167176020735197,
+ "logistic_site_pooled": 0.6854732354360603,
+ "logistic_visit_within": 0.5772692935770016,
+ "logistic_visit_pooled": 0.6773055767899919,
+ "boosted_visit_within": 0.5942026314436604,
+ "boosted_visit_pooled": 0.7019431327944712,
+ "boosted_no_dhw_site_within": 0.6125988355962199,
+ "boosted_minus_dhw_within": {
+  "diff": -0.024422710705141716,
+  "ci": [
+   -0.07711540492245189,
+   0.023939078264541627
+  ]
+ },
+ "logistic_minus_dhw_within": {
+  "diff": 0.019605442805081745,
+  "ci": [
+   -0.02084696406250002,
+   0.0570669175049317
+  ]
+ },
+ "n_sites": 29
+}

@@ -1,0 +1,53 @@
+{
+ "raw_tsa_dhw_within": 0.580291066112015,
+ "n_sites": 431,
+ "random_boosted_within": 0.8039828400006584,
+ "random_boosted_within_seeds": [
+  0.7959752472122332,
+  0.804307773502301,
+  0.8116654992874411
+ ],
+ "random_boosted_pooled": 0.9458175908056513,
+ "random_logistic_within": 0.592099170058117,
+ "random_logistic_within_seeds": [
+  0.5932931570221851,
+  0.590773004933645,
+  0.5922313482185207
+ ],
+ "random_logistic_pooled": 0.7847965054719293,
+ "site_boosted_within": 0.7224056703771827,
+ "site_boosted_within_seeds": [
+  0.7129339338147942,
+  0.7228337265220336,
+  0.7314493507947205
+ ],
+ "site_boosted_pooled": 0.8942883655516124,
+ "site_logistic_within": 0.5930402556977807,
+ "site_logistic_within_seeds": [
+  0.5888833107680459,
+  0.5951374066765016,
+  0.5951000496487946
+ ],
+ "site_logistic_pooled": 0.7807379767170147,
+ "visit_boosted_within": 0.6290404979540827,
+ "visit_boosted_within_seeds": [
+  0.6290391050840014,
+  0.619425445203843,
+  0.6386569435744037
+ ],
+ "visit_boosted_pooled": 0.8986624313047454,
+ "visit_logistic_within": 0.5858802922276766,
+ "visit_logistic_within_seeds": [
+  0.5895827114801783,
+  0.5844753576255715,
+  0.5835828075772799
+ ],
+ "visit_logistic_pooled": 0.7822335147454492,
+ "site_boosted_minus_raw_dhw": {
+  "diff": 0.14211460426516784,
+  "ci": [
+   0.117922727536597,
+   0.16642964497443177
+  ]
+ }
+}
